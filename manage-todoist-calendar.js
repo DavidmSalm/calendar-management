@@ -1,3 +1,23 @@
+function onEventTodoistUpdate(e) {
+  var funcName = "onEventTodoistUpdate";
+  var propKey = "LAST_RUN_TIMESTAMP_" + funcName;
+  var props = PropertiesService.getScriptProperties();
+  var lastRun = Number(props.getProperty(propKey)) || 0;
+  var now = Date.now();
+  
+  // If less than 5 seconds have passed since this function last ran, skip processing.
+  if (now - lastRun < 5000) {
+    Logger.log(funcName + " triggered too soon; skipping execution.");
+    return;
+  }
+  
+  // Update the last-run timestamp for this function.
+  props.setProperty(propKey, now.toString());
+  
+  // Call your main function for managing the Todoist calendar.
+  manageTodoistCalender();
+}
+
 function manageTodoistCalender() {
     var calendarId = '98904512b58a377541bb454d8781f3348fe0f89748b3dcfb661654022c6149bf@group.calendar.google.com';
     var events = getEventsNextSevenDaysAdvanced(calendarId, 7);
